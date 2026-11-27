@@ -1,0 +1,28 @@
+name: Build VolumeBellColorSync LSPosed APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate or Unzip Project
+        id: locate
+        run: |
+          if [ ! -f settings.gradle ] && ls *.zip >/dev/null 2>&1; then
+            unzip -o *.zip
+          fi
+          SETTINGS_FILE=$(find . -maxdepth 3 -name 'settings.gradle' | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "settings.gradle not found. Repo contents:"
+            ls -la
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "
